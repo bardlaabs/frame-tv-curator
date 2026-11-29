@@ -38,7 +38,7 @@ DEFAULT_SETTINGS = {
     "notify": {"enabled": False, "service": "", "minutes": 15, "on_recovery": True},
     # speak the current picture's placard text on smart speakers (Alexa "Speak"/"Announce" notify entities)
     "voice": {"enabled": False, "targets": [], "say": "This is {title}, by {artist}.", "say_no_artist": "This is {title}.",
-              "add_date": True, "add_location": True, "add_medium": True},
+              "add_date": True, "add_location": True, "add_medium": True, "add_description": True, "on_change": False},
     "birdframe": {"enabled": False, "every_n": 10, "every_minutes": 0, "duration_minutes": 10, "source": "live",
                   "folder": "birds", "host": "local-birdframe-local", "port": 8099},
     "tv": {"ip": "", "entity": "media_player.frametv", "name": "FrameTVCurator", "keep_uploads": 1, "mac": "", "self_heal": True, "heal_after_minutes": 5,

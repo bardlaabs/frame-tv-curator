@@ -304,6 +304,7 @@ async function renderNow(){if(typingNow()){window._nowPending=true;return}window
   el('button',{onclick:async()=>{toast('Going back…');await api('previous',{});await poll();renderNow()}},'⏮ Previous'),
   el('button',{class:'pri',onclick:async()=>{toast('Choosing next image…',6000);const r=await api('next',{});toast(r.error||('TV: '+r.tv));await poll();renderNow()}},'Next ⏭'),
   el('button',{title:'Send the current art to the TV again (also takes the TV off a test pattern)',onclick:async()=>{toast('Resending…',6000);const r=await api('resend',{});toast(r.error||('TV: '+r.tv));await poll();renderNow()}},'↻ Resend art'),
+  el('button',{title:'Say the title, artist and details of this picture on your speakers (Settings > Notifications > Voice)',onclick:async()=>{toast('Speaking…',3000);const r=await api('announce',{});toast(r.ok?('Said: '+r.text):('Could not speak: '+r.message),8000)}},'\ud83d\udd0a Say it'),
   el('button',{onclick:async()=>{S=await api('settings',{enabled:!S.enabled});toast(S.enabled?'Rotation on':'Rotation paused');await poll();renderNow()}},curStatus.enabled?'⏸ Pause rotation':'▶ Resume rotation')),nx,
   el('h3',{style:'margin-top:16px'},'TV'),el('div',{class:'row'},
   el('button',{title:'Wake the TV if needed and switch it to Art Mode',onclick:()=>tvCtl('art_on','Turning Art Mode on')},'🖼 Art Mode on'),
@@ -1027,7 +1028,7 @@ function renderSet(){PICKID=null;PALETTE=[];if(window._notifySvc===undefined){wi
 const HAENT={};
 const NAMES={};
 function voiceCard(s){
- s.voice??={};const V=s.voice;V.targets??=[];for(const k of ['add_date','add_location','add_medium'])V[k]??=true;if(V.say==null)V.say='This is {title}, by {artist}.';if(V.say_no_artist==null)V.say_no_artist='This is {title}.';
+ s.voice??={};const V=s.voice;V.targets??=[];for(const k of ['add_date','add_location','add_medium','add_description'])V[k]??=true;V.on_change??=false;if(V.say==null)V.say='This is {title}, by {artist}.';if(V.say_no_artist==null)V.say_no_artist='This is {title}.';
  const box=el('div',{class:'mut'},'Looking for speakers…'),prev=el('p',{class:'mut'},'');
  entList('notify').then(l=>{const sp=l.filter(e=>/_(speak|announce)$/.test(e.id));
   box.replaceChildren(...(sp.length?sp.map(e=>{const cb=el('input',{type:'checkbox'});cb.checked=V.targets.includes(e.id);
@@ -1039,7 +1040,8 @@ function voiceCard(s){
   field('Voice on',s,'voice.enabled','check'),box,
   field('What to say (with an artist)',s,'voice.say','text'),field('What to say (no artist)',s,'voice.say_no_artist','text'),
   el('p',{class:'mut'},'You can use {title}, {artist}, {date} and {medium}.'),
-  field('Also say the date',s,'voice.add_date','check'),field('Also say the location',s,'voice.add_location','check'),field('Also say the medium',s,'voice.add_medium','check'),prev,
+  field('Also say the date',s,'voice.add_date','check'),field('Also say the location',s,'voice.add_location','check'),field('Also say the medium',s,'voice.add_medium','check'),field('Also read the description (after the placard)',s,'voice.add_description','check'),field('Announce every time the picture changes',s,'voice.on_change','check'),
+  el('p',{class:'mut'},'Announcing each change stays quiet during the quiet hours set under Rotation, and when the TV is off or not showing art. Long descriptions are cut at a sentence end after about 600 characters.'),prev,
   el('div',{class:'row'},
    el('button',{onclick:async()=>{S=await api('settings',s);const r=await api('announce',{});toast(r.ok?('Said: '+r.text):('Could not speak: '+r.message),7000);showPrev()}},'Say it now'),
    el('button',{onclick:async()=>{S=await api('settings',s);const r=await api('announce_test',{});toast(r.ok?'Test sent':('Could not speak: '+r.message),7000)}},'Test the speakers'),

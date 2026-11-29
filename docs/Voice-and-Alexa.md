@@ -15,10 +15,20 @@ Everything the add-on needs is built in. The only manual part is the Alexa routi
 1. **Choose speakers.** In the add-on open **Settings > Notifications > Voice**. Turn **Voice on**, tick the Echos that should speak (a normal *Speak* answers in one room; *Announce* plays a chime first and can reach several rooms) and press **Test the speakers**.
 2. **Check the wording.** The two sentences are templates. `{title}`, `{artist}`, `{date}` and `{medium}` are filled in, and date, location and medium are added after the sentence unless you turn them off. Without an artist the second sentence is used. **Say it now** speaks whatever is on the TV.
 3. **Create the script.** Press **Create the Home Assistant script for Alexa**. This makes `script.frame_tv_what_painting`, which just presses the add-on's *Announce Current Painting* button.
-4. **Show it to Alexa.** In Home Assistant open Settings > Voice assistants > Expose, choose **Alexa** and add *What painting is showing*. In the Alexa app run *Discover devices* (or say "Alexa, discover devices").
-5. **Make the routine.** Alexa app > More > Routines > +. **When:** Voice, and type *what painting is showing*. **Action:** Smart Home > Scenes > *What painting is showing*. Save.
+4. **Show it to Alexa.** In Home Assistant open Settings > Voice assistants > Expose, choose **Alexa** and add *What painting is showing*. In the Alexa app run *Discover devices* (or say "Alexa, discover devices"). Alexa treats the script as a scene.
 
-Now ask: "Alexa, what painting is showing?"
+You can already say **"Alexa, turn on What painting is showing"** (or "activate"). That is all a switch would give you too, so no extra switch is needed. A routine only adds a natural phrase:
+
+5. **Make the routine (optional, for "what painting is showing").** Alexa app > More > Routines > **+**.
+   1. *When this happens* > **Voice**, type `what painting is showing`, then Save.
+   2. *Add action* > **Smart Home** > **Control scenes** (the wording varies a little between app versions) > choose **What painting is showing**.
+   3. Save. Say: "Alexa, what painting is showing?"
+
+## Every picture change, description, and the Now Playing button
+
+- **Announce every time the picture changes** (off by default) reads the placard whenever a new picture goes on the TV. It stays quiet during the *quiet hours* set under Settings > Display > Rotation, and when the TV is off or not showing art.
+- **Also read the description** (on by default) reads the picture's description after the placard. Long ones are cut at a sentence end after about 600 characters.
+- **Now Playing > Say it** speaks the current picture on demand. It, the Home Assistant script and the automatic announcements all need **Voice on**.
 
 ## Other ways to trigger it
 
@@ -26,7 +36,7 @@ Now ask: "Alexa, what painting is showing?"
 - `POST api/announce` on the add-on does the same.
 - Prefer to keep it all in Home Assistant? Import the blueprint instead of using the add-on's settings:
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fbardlaabs%2Fframe-tv-curator%2Fblob%2Fmain%2Fblueprints%2Fscript%2Fframe_tv_curator%2Fannounce_current_painting.yaml)
-  It reads the *Current Title* and *Current Artist* sensors and speaks on the speakers you pick.
+  It reads the *Current Title* and *Current Artist* sensors and speaks on the speakers you pick (title and artist only).
 
 ## Notes and limits
 

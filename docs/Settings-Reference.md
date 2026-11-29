@@ -80,6 +80,8 @@ Say the placard title and artist on Alexa speakers. Full steps are on [Voice and
 | What to say (with an artist) | This is {title}, by {artist}. | | Template; also `{date}` and `{medium}`. |
 | What to say (no artist) | This is {title}. | | Used when the picture has no artist. |
 | Also say the date / location / medium | On | | Adds each after the sentence when the picture has it. |
+| Also read the description | On | | Reads the description after the placard (cut near 600 characters). |
+| Announce every time the picture changes | Off | | Reads the placard for each new picture; quiet during quiet hours and when the TV is off. |
 | Create the Home Assistant script for Alexa | n/a | n/a | Makes `script.frame_tv_what_painting` to expose to Alexa. |
 
 ### Logging and backups

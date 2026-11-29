@@ -65,10 +65,18 @@ class Engine:
         for key, val in (("add_date", date), ("add_location", loc), ("add_medium", medium)):
             if v.get(key, True) and val and val not in text:
                 text = text.rstrip(".") + ". " + str(val).rstrip(".") + "."
+        desc = " ".join(str(sc.get("description") or "").split())
+        if v.get("add_description", True) and desc:
+            if len(desc) > 600:                      # keep the speech to about a minute: cut at a sentence end
+                cut = desc[:600]; i = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+                desc = cut[:i + 1] if i > 200 else cut.rsplit(" ", 1)[0] + "."
+            text = text.rstrip() + " " + desc
         return {"ok": True, "text": text}
 
     def announce(self, targets=None, text=None):
         v = self.settings.get().get("voice") or {}
+        if not text and targets is None and not v.get("enabled"):
+            return {"ok": False, "text": "", "message": "Voice is off. Turn it on in Settings > Notifications > Voice."}
         targets = targets if targets is not None else (v.get("targets") or [])
         r = {"ok": True, "text": text} if text else self.voice_text()
         if not targets:
@@ -88,6 +96,21 @@ class Engine:
             except Exception as e:
                 log.warning("voice to %s failed: %s", t, e); errs.append("%s: %s" % (t, e))
         return {"ok": bool(sent), "text": r["text"], "sent": sent, "message": ("; ".join(errs) if errs else "spoken on %d speaker(s)" % len(sent))}
+
+    def _announce_change(self, img_id):
+        """Optional: read the placard when a new picture goes up. Not in quiet hours; only when the TV took the picture in Art Mode."""
+        v = self.settings.get().get("voice") or {}
+        if not (v.get("enabled") and v.get("on_change") and v.get("targets")) or self.dry or self.in_quiet_hours():
+            return
+        if getattr(self, "_last_spoken", None) == (img_id, int(time.time() // 30)):
+            return
+        self._last_spoken = (img_id, int(time.time() // 30))
+        def go():
+            try:
+                self.announce()
+            except Exception:
+                log.exception("announce on change")
+        threading.Thread(target=go, daemon=True).start()
 
     SCRIPT_ID = "frame_tv_what_painting"
 
@@ -231,6 +254,8 @@ class Engine:
                     return result
             self._record(img_id, record, bird)
             self._notify()
+            if ok and record:
+                self._announce_change(img_id)
             try:
                 self._peek_next()
             except Exception:

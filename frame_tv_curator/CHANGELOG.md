@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0
+
+- Voice: new option "Announce every time the picture changes" (off by default). It stays quiet during the rotation's quiet hours and when the TV is off or not showing art. New option "Also read the description" (on by default): after the placard text it reads the picture's description, cut at a sentence end after about 600 characters. New "Say it" button on Now Playing. "Voice on" is now the master switch for the button, the script and the automatic announcements.
+
 ## 0.35.1
 
 - Voice: says "Local bird display." while the Bird Frame is on the TV (and "A test pattern is on the TV." for test patterns), instead of "nothing is showing". The spoken placard now includes the date, location and medium by default (each can be turned off).
