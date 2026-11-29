@@ -52,6 +52,7 @@ class Entities:
                    "command_topic": f"{NODE}/rotation/set", "icon": "mdi:image-multiple"})
         self._disc("button", "next", "Next", {"command_topic": f"{NODE}/next/set", "icon": "mdi:skip-next"})
         self._disc("button", "previous", "Previous", {"command_topic": f"{NODE}/previous/set", "icon": "mdi:skip-previous"})
+        self._disc("button", "announce", "Announce Current Painting", {"command_topic": f"{NODE}/announce/set", "icon": "mdi:account-voice"})
         self._disc("select", "folder", "Source Folder", {"state_topic": f"{NODE}/folder",
                    "command_topic": f"{NODE}/folder/set", "options": self._folders()})
         self._disc("number", "interval", "Interval (minutes)", {"state_topic": f"{NODE}/interval",
@@ -68,6 +69,7 @@ class Entities:
         try:
             if t == "next": self.e.next()
             elif t == "previous": self.e.previous()
+            elif t == "announce": self.e.announce()
             elif t == "rotation": self.e.settings.update({"enabled": p == "ON"}); self.publish(self.e.status())
             elif t == "folder": self.e.settings.update({"source": {"mode": "folder", "folder": p}}); self.publish(self.e.status())
             elif t == "interval": self.e.settings.update({"rotation": {"value": float(p), "unit": "minutes"}}); self.publish(self.e.status())

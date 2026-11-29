@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.35.0
+
+- New Voice feature: ask an Echo "what painting is showing?" and it says the placard title and artist. Pick the Alexa Speak/Announce speakers and the wording in Settings > Notifications > Voice. Adds the Home Assistant button "Announce Current Painting", a one-click "Create the Home Assistant script for Alexa", `POST /api/announce`, and an optional blueprint (`blueprints/script/frame_tv_curator/`). Wiki page: Voice and Alexa.
+
 ## 0.34.11
 
-- Fixed unreadable pop-up messages (the toast at the bottom center) in light mode: the text is now always white on the dark bubble.
+- Fixed unreadable pop-up messages (the toast) in light mode: the text is now always white on the dark bubble. Pop-ups now appear at the top center instead of the bottom center.
 
 ## 0.34.10
 

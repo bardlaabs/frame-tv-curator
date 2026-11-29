@@ -57,7 +57,7 @@ input[type=color]{padding:0;width:44px;height:30px}
 .sw{display:flex;gap:6px;flex-wrap:wrap}.sw span{display:inline-flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border-radius:99px;background:var(--panel2);cursor:pointer;font-size:12px;border:1px solid var(--line)}
 .sw span i{width:20px;height:20px;border-radius:50%;display:block;border:1px solid #fff3}
 .warn{color:#f0b35a}.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--mut);margin-bottom:14px}.drop.over{border-color:var(--acc);color:var(--fg)}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:50}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:99px;display:none;z-index:50}
 .ch{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-size:13px;user-select:none}
 .ch:hover{border-color:var(--acc)}.ch.on{background:var(--acc);color:#1a1a1a;border-color:var(--acc);font-weight:700}.chips2{display:flex;gap:6px;flex-wrap:wrap}
 .pv img{cursor:zoom-in}
@@ -1015,7 +1015,7 @@ function renderSet(){PICKID=null;PALETTE=[];if(window._notifySvc===undefined){wi
  const put=(id,list)=>$('#'+id).replaceChildren(...list.filter(Boolean));
  const byT=t=>cards.find(c=>c&&c.querySelector&&c.querySelector('h3')&&c.querySelector('h3').textContent==t);
  put('t-set',[cards[0],cards[3],byT('Bird Frame interleave'),byT('Logging'),byT('Backups'),mkSave()]);
- put('t-alerts',[byT('Notifications'),mkSave()]);
+ put('t-alerts',[byT('Notifications'),voiceCard(s),mkSave()]);
  put('t-ai',[aiCard(s),mkSave()]);
  put('t-prefs',[byT('Appearance'),byT('Moods'),occCard(s),weatherCard(s),mkSave()]);
  put('t-disp',[cards[1],srgbCard,mkSave()]);
@@ -1026,6 +1026,24 @@ function renderSet(){PICKID=null;PALETTE=[];if(window._notifySvc===undefined){wi
 /* ---------- TV tab: connection, brightness, color temperature, companion light ---------- */
 const HAENT={};
 const NAMES={};
+function voiceCard(s){
+ s.voice??={};const V=s.voice;V.targets??=[];if(V.say==null)V.say='This is {title}, by {artist}.';if(V.say_no_artist==null)V.say_no_artist='This is {title}.';
+ const box=el('div',{class:'mut'},'Looking for speakers…'),prev=el('p',{class:'mut'},'');
+ entList('notify').then(l=>{const sp=l.filter(e=>/_(speak|announce)$/.test(e.id));
+  box.replaceChildren(...(sp.length?sp.map(e=>{const cb=el('input',{type:'checkbox'});cb.checked=V.targets.includes(e.id);
+   cb.onchange=()=>{V.targets=V.targets.filter(x=>x!=e.id);if(cb.checked)V.targets.push(e.id)};
+   return el('label',{class:'row',style:'gap:8px'},cb,el('span',{},e.name),el('span',{class:'mut'},e.id))}):[el('span',{class:'mut'},'No Alexa "Speak" or "Announce" entities found. Add the Alexa Devices integration in Home Assistant first (see the wiki page Voice-and-Alexa).')]))});
+ const showPrev=()=>api('voice_text').then(r=>{prev.textContent='It would say: “'+r.text+'”'}).catch(()=>{});showPrev();
+ return el('div',{class:'card'},el('h3',{},'Voice (say what is on the TV)'),
+  el('p',{class:'mut'},'Speaks the title and artist from the placard on the speakers you tick. “Speak” is a normal reply; “Announce” plays a chime first and can go to several rooms. Pressing the Home Assistant button “Announce Current Painting” (or the script made below) does the same, so Alexa, Assist, dashboards and automations can all use it.'),
+  field('Voice on',s,'voice.enabled','check'),box,
+  field('What to say (with an artist)',s,'voice.say','text'),field('What to say (no artist)',s,'voice.say_no_artist','text'),
+  el('p',{class:'mut'},'You can use {title}, {artist}, {date} and {medium}.'),
+  field('Also say the date',s,'voice.add_date','check'),field('Also say the medium',s,'voice.add_medium','check'),prev,
+  el('div',{class:'row'},
+   el('button',{onclick:async()=>{S=await api('settings',s);const r=await api('announce',{});toast(r.ok?('Said: '+r.text):('Could not speak: '+r.message),7000);showPrev()}},'Say it now'),
+   el('button',{onclick:async()=>{S=await api('settings',s);const r=await api('announce_test',{});toast(r.ok?'Test sent':('Could not speak: '+r.message),7000)}},'Test the speakers'),
+   el('button',{title:'Creates script.frame_tv_what_painting in Home Assistant, ready to expose to Alexa',onclick:async()=>{const r=await api('announce_script',{});toast(r.message,9000)}},'Create the Home Assistant script for Alexa')))}
 function entList(doms){return HAENT[doms]??=api('ha_entities?domains='+doms).then(l=>{l.forEach(e=>NAMES[e.id]=e.name);return l}).catch(()=>[])}
 const nameOf=id=>NAMES[id]||id;
 // replace entity ids inside a text by their friendly names

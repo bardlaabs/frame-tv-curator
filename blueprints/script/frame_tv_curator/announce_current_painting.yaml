@@ -1,0 +1,45 @@
+blueprint:
+  name: Say what painting is showing (Frame TV Curator)
+  description: >
+    Speaks the title and artist of the picture on your Frame TV on one or more
+    Alexa speakers. Expose the script you create from this blueprint to Alexa and
+    call it from a routine ("Alexa, what painting is showing"). You do not need
+    this if you use the add-on's built-in Voice settings; it is for people who
+    prefer to keep everything in Home Assistant.
+  domain: script
+  source_url: https://github.com/bardlaabs/frame-tv-curator/blob/main/blueprints/script/frame_tv_curator/announce_current_painting.yaml
+  input:
+    speakers:
+      name: Speakers
+      description: Alexa "Speak" or "Announce" notify entities to talk on.
+      selector:
+        entity:
+          domain: notify
+          multiple: true
+    title_sensor:
+      name: Title sensor
+      default: sensor.frame_tv_curator_current_title
+      selector:
+        entity:
+          domain: sensor
+    artist_sensor:
+      name: Artist sensor
+      default: sensor.frame_tv_curator_current_artist
+      selector:
+        entity:
+          domain: sensor
+mode: single
+variables:
+  speakers: !input speakers
+  title_sensor: !input title_sensor
+  artist_sensor: !input artist_sensor
+sequence:
+  - action: notify.send_message
+    target:
+      entity_id: "{{ speakers }}"
+    data:
+      message: >-
+        {% set t = states(title_sensor) %}{% set a = states(artist_sensor) %}
+        {% if t in ['', 'unknown', 'unavailable'] %}I can't tell what is on the TV right now.
+        {% elif a in ['', 'unknown', 'unavailable'] %}This is {{ t }}.
+        {% else %}This is {{ t }}, by {{ a }}.{% endif %}

@@ -156,6 +156,7 @@ def make(engine):
                                     "unit": at.get("unit_of_measurement"), "dc": at.get("device_class")})
                     out.sort(key=lambda x: x["id"])
                     return self._send(200, out)
+                if p == "/api/voice_text": return self._send(200, engine.voice_text())
                 if p == "/api/settings": return self._send(200, engine.settings.get())
                 if p == "/api/color_hex": return self._send(200, library.COLOR_HEX)
                 if p == "/api/verify_search":
@@ -384,6 +385,12 @@ def make(engine):
                     return self._send(200, library.refresh_exif(b["id"]))
                 if p == "/api/mood_rename":
                     return self._send(200, {"ok": True, "changed": library.rename_mood(b.get("from"), b.get("to"))})
+                if p == "/api/announce":
+                    return self._send(200, engine.announce())
+                if p == "/api/announce_test":
+                    return self._send(200, engine.announce(text="This is a test from the Frame TV Curator add-on."))
+                if p == "/api/announce_script":
+                    return self._send(200, engine.create_voice_script())
                 if p == "/api/notify_test":
                     ok, msg = engine.send_notice("Frame TV Curator", "This is a test notification from the Frame TV Curator add-on.")
                     return self._send(200, {"ok": ok, "message": msg})

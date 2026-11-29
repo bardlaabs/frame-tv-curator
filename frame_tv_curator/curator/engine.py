@@ -37,6 +37,74 @@ class Engine:
             log.warning("notification failed: %s", e)
             return False, str(e)
 
+    # ---- voice: say what is on the TV on smart speakers
+    def voice_text(self):
+        """The placard words for the picture on the TV, e.g. 'This is The Starry Night, by Vincent van Gogh.'"""
+        d = self.state.get(); sh = d.get("showing") or {"kind": "image"}
+        if sh.get("kind", "image") != "image" or not d.get("current"):
+            return {"ok": False, "text": "Nothing from your library is on the TV right now."}
+        v = self.settings.get().get("voice") or {}
+        sc = library.load_sidecar(d["current"])
+        from . import render
+        artist, title, date, medium, _c = render.card_fields(sc)
+        if not title:
+            title = library.display_info(d["current"], sc).get("name") or ""
+        if not title or title.lower() in render.UNTITLED:
+            title = "an untitled picture"
+        tpl = (v.get("say") if artist else v.get("say_no_artist")) or ("This is {title}, by {artist}." if artist else "This is {title}.")
+        try:
+            text = tpl.format(title=title, artist=artist, date=date, medium=medium)
+        except (KeyError, IndexError, ValueError):
+            text = ("This is %s, by %s." % (title, artist)) if artist else ("This is %s." % title)
+        extra = []
+        if v.get("add_date") and date: extra.append(date)
+        if v.get("add_medium") and medium: extra.append(medium)
+        if extra: text = text.rstrip(".") + ". " + ", ".join(extra) + "."
+        return {"ok": True, "text": text}
+
+    def announce(self, targets=None, text=None):
+        v = self.settings.get().get("voice") or {}
+        targets = targets if targets is not None else (v.get("targets") or [])
+        r = {"ok": True, "text": text} if text else self.voice_text()
+        if not targets:
+            return {"ok": False, "text": r["text"], "message": "No speakers chosen in Settings > Notifications > Voice"}
+        if self.dry:
+            return {"ok": False, "text": r["text"], "message": "dry run"}
+        sent, errs = [], []
+        for t in targets:
+            try:
+                if t.startswith("notify.") and t in {s.get("entity_id") for s in ha.states() if s.get("entity_id", "").startswith("notify.")}:
+                    ha.call("notify", "send_message", {"entity_id": t, "message": r["text"]})
+                elif t.startswith("notify."):
+                    ha.call("notify", t.split(".", 1)[1], {"message": r["text"]})
+                else:
+                    errs.append(t + ": not a notify entity"); continue
+                sent.append(t)
+            except Exception as e:
+                log.warning("voice to %s failed: %s", t, e); errs.append("%s: %s" % (t, e))
+        return {"ok": bool(sent), "text": r["text"], "sent": sent, "message": ("; ".join(errs) if errs else "spoken on %d speaker(s)" % len(sent))}
+
+    SCRIPT_ID = "frame_tv_what_painting"
+
+    def create_voice_script(self):
+        """One click: make the Home Assistant script 'What painting is showing' that presses the add-on's announce button.
+        Expose that script to Alexa (Home Assistant Cloud) and call it from an Alexa routine."""
+        if self.dry:
+            return {"ok": False, "message": "dry run"}
+        btn = next((s["entity_id"] for s in ha.states() if s.get("entity_id", "").startswith("button.") and s["entity_id"].endswith("announce_current_painting")), "")
+        if not btn:
+            return {"ok": False, "message": "The 'Announce Current Painting' button is not in Home Assistant yet. It comes from MQTT: install and start the Mosquitto broker, then restart this add-on."}
+        cfg = {"alias": "What painting is showing", "icon": "mdi:account-voice", "mode": "single",
+               "description": "Created by the Frame TV Curator add-on. Speaks the title and artist of the picture on the Frame TV on the speakers chosen in the add-on settings.",
+               "sequence": [{"action": "button.press", "target": {"entity_id": btn}}]}
+        try:
+            ha._req("POST", "/config/script/config/" + self.SCRIPT_ID, cfg)
+            ha.call("script", "reload", {})
+        except Exception as e:
+            log.warning("create voice script: %s", e)
+            return {"ok": False, "message": "Could not create the script: %s" % e}
+        return {"ok": True, "entity": "script." + self.SCRIPT_ID, "message": "Created script.%s" % self.SCRIPT_ID}
+
     def _note_fail(self):
         if self._fail_since is None:
             self._fail_since = time.time()

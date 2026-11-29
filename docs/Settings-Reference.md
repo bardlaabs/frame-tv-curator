@@ -69,6 +69,19 @@ How the picker works: every picture is shown once before any repeats (a "shuffle
 | Also tell me when it is back | On | On | Sends a second message when the next picture goes through. |
 | Send a test notification | n/a | n/a | Checks that the chosen service reaches you. |
 
+### Voice
+
+Say the placard title and artist on Alexa speakers. Full steps are on [Voice and Alexa](Voice-and-Alexa).
+
+| Setting | Default | Typical | Description |
+|---|---|---|---|
+| Voice on | Off | On | Allows the add-on to speak. |
+| Speakers | none | `notify.kitchen_echo_speak` | Tick the Alexa Speak or Announce entities to talk on. |
+| What to say (with an artist) | This is {title}, by {artist}. | | Template; also `{date}` and `{medium}`. |
+| What to say (no artist) | This is {title}. | | Used when the picture has no artist. |
+| Also say the date / medium | Off | | Adds them after the sentence. |
+| Create the Home Assistant script for Alexa | n/a | n/a | Makes `script.frame_tv_what_painting` to expose to Alexa. |
+
 ### Logging and backups
 
 | Setting | Default | Typical | Description |

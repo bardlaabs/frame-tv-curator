@@ -20,6 +20,7 @@ Frame TV Curator is a Home Assistant add-on that curates, renders and rotates ar
 | [Optional: presence](Optional-Presence) | Turn the TV off when nobody is around |
 | [Optional: Discover](Discover) | Find and add public-domain art from museums |
 | [Optional: Bird Frame and e-paper](Optional-Extras) | Interleaved bird photos and the e-paper card |
+| [Voice and Alexa](Voice-and-Alexa) | Ask an Echo what painting is showing |
 | [Sidecar files (technical)](Sidecar-Files) | Where data lives, what is in every file, how renders are made |
 | [Troubleshooting](Troubleshooting) | Common problems and fixes |
 

@@ -36,6 +36,9 @@ DEFAULT_SETTINGS = {
     "weather": {"enabled": False, "entity": "", "strength": 50, "map": {}},
     "ai": {"enabled": False, "model": "claude-haiku-5-5", "monthly_limit_usd": 10.0, "prices": {}},
     "notify": {"enabled": False, "service": "", "minutes": 15, "on_recovery": True},
+    # speak the current picture's placard text on smart speakers (Alexa "Speak"/"Announce" notify entities)
+    "voice": {"enabled": False, "targets": [], "say": "This is {title}, by {artist}.", "say_no_artist": "This is {title}.",
+              "add_date": False, "add_medium": False},
     "birdframe": {"enabled": False, "every_n": 10, "every_minutes": 0, "duration_minutes": 10, "source": "live",
                   "folder": "birds", "host": "local-birdframe-local", "port": 8099},
     "tv": {"ip": "", "entity": "media_player.frametv", "name": "FrameTVCurator", "keep_uploads": 1, "mac": "", "self_heal": True, "heal_after_minutes": 5,
