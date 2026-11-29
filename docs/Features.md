@@ -38,6 +38,7 @@ Everything Frame TV Curator can do, in one list. Follow the links for step-by-st
 - **Next-up preview** shows which picture is coming next on the Now Playing tab.
 - **Art Mode only pushes** mean the add-on never interrupts you while you are watching regular TV.
 - **Bird Frame interleave** mixes bird pictures into the rotation every so many changes or minutes. ([Bird Frame](Optional-Extras))
+- **Voice** says the placard (and description) on Alexa or other speakers, on request or at every picture change. ([Voice and Alexa](Voice-and-Alexa))
 
 ## Library and organizing
 - **Folders on your media share** map to simple subfolders, and files you drop in appear within a minute.
