@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.11
+
+- Fixed unreadable pop-up messages (the toast at the bottom center) in light mode: the text is now always white on the dark bubble.
+
 ## 0.34.10
 
 - Text printed on the mat now sits a little higher in the strip (it looked too low on the TV, e.g. on "The Eruption of Vesuvius"). Cached renders are redrawn.
