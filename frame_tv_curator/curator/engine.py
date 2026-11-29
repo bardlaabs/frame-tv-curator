@@ -89,7 +89,8 @@ class Engine:
                 if t.startswith("notify.") and t in {s.get("entity_id") for s in ha.states() if s.get("entity_id", "").startswith("notify.")}:
                     ha.call("notify", "send_message", {"entity_id": t, "message": r["text"]})
                 elif t.startswith("notify."):
-                    ha.call("notify", t.split(".", 1)[1], {"message": r["text"]})
+                    svc = t.split(".", 1)[1]            # a classic notify service (e.g. the Alexa Media Player integration needs type=tts)
+                    ha.call("notify", svc, dict({"message": r["text"]}, **({"data": {"type": "tts"}} if svc.startswith("alexa_media") else {})))
                 else:
                     errs.append(t + ": not a notify entity"); continue
                 sent.append(t)

@@ -1030,14 +1030,20 @@ const NAMES={};
 function voiceCard(s){
  s.voice??={};const V=s.voice;V.targets??=[];for(const k of ['add_date','add_location','add_medium','add_description'])V[k]??=true;V.on_change??=false;if(V.say==null)V.say='This is {title}, by {artist}.';if(V.say_no_artist==null)V.say_no_artist='This is {title}.';
  const box=el('div',{class:'mut'},'Looking for speakers…'),prev=el('p',{class:'mut'},'');
- entList('notify').then(l=>{const sp=l.filter(e=>/_(speak|announce)$/.test(e.id));
-  box.replaceChildren(...(sp.length?sp.map(e=>{const cb=el('input',{type:'checkbox'});cb.checked=V.targets.includes(e.id);
-   cb.onchange=()=>{V.targets=V.targets.filter(x=>x!=e.id);if(cb.checked)V.targets.push(e.id)};
-   return el('label',{class:'row',style:'gap:8px'},cb,el('span',{},e.name),el('span',{class:'mut'},e.id))}):[el('span',{class:'mut'},'No Alexa "Speak" or "Announce" entities found. Add the Alexa Devices integration in Home Assistant first (see the wiki page Voice-and-Alexa).')]))});
+ const all=el('input',{type:'checkbox'});let ents=[],svcs=[];
+ const row=(id,name)=>{const cb=el('input',{type:'checkbox'});cb.checked=V.targets.includes(id);
+  cb.onchange=()=>{V.targets=V.targets.filter(x=>x!=id);if(cb.checked)V.targets.push(id)};
+  return el('label',{class:'row',style:'gap:8px'},cb,el('span',{},name),el('span',{class:'mut'},id))};
+ const drawList=()=>{const isSp=e=>/_(speak|announce)$/.test(e.id)||V.targets.includes(e.id);
+  const rows=ents.filter(e=>all.checked||isSp(e)).map(e=>row(e.id,e.name));
+  if(all.checked)svcs.filter(x=>!ents.some(e=>e.id==x)).forEach(x=>rows.push(row(x,x.replace('notify.','').replace(/_/g,' '))));
+  box.replaceChildren(...(rows.length?rows:[el('span',{class:'mut'},'No speakers found. For Alexa add the Alexa Devices integration in Home Assistant, then tick \u201cShow every notify entity and service\u201d if yours is named differently (see the wiki page Voice-and-Alexa).')]))};
+ all.onchange=drawList;
+ Promise.all([entList('notify'),api('notify_services').then(r=>(r&&r.services)||[]).catch(()=>[])]).then(([l,sv])=>{ents=l;svcs=sv;drawList()});
  const showPrev=()=>api('voice_text').then(r=>{prev.textContent='It would say: “'+r.text+'”'}).catch(()=>{});showPrev();
  return el('div',{class:'card'},el('h3',{},'Voice (say what is on the TV)'),
   el('p',{class:'mut'},'Speaks the title and artist from the placard on the speakers you tick. “Speak” is a normal reply; “Announce” plays a chime first and can go to several rooms. Pressing the Home Assistant button “Announce Current Painting” (or the script made below) does the same, so Alexa, Assist, dashboards and automations can all use it.'),
-  field('Voice on',s,'voice.enabled','check'),box,
+  field('Voice on',s,'voice.enabled','check'),box,el('label',{class:'row',style:'gap:8px'},all,el('span',{class:'mut'},'Show every notify entity and service (not only Alexa Speak and Announce)')),
   field('What to say (with an artist)',s,'voice.say','text'),field('What to say (no artist)',s,'voice.say_no_artist','text'),
   el('p',{class:'mut'},'You can use {title}, {artist}, {date} and {medium}.'),
   field('Also say the date',s,'voice.add_date','check'),field('Also say the location',s,'voice.add_location','check'),field('Also say the medium',s,'voice.add_medium','check'),field('Also read the description (after the placard)',s,'voice.add_description','check'),field('Announce every time the picture changes',s,'voice.on_change','check'),

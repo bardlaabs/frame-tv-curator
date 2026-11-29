@@ -12,7 +12,7 @@ Everything the add-on needs is built in. The only manual part is the Alexa routi
 
 ## Set up
 
-1. **Choose speakers.** In the add-on open **Settings > Notifications > Voice**. Turn **Voice on**, tick the Echos that should speak (a normal *Speak* answers in one room; *Announce* plays a chime first and can reach several rooms) and press **Test the speakers**.
+1. **Choose speakers.** Tick one or several. Alexa Speak and Announce entities are listed first; tick *Show every notify entity and service* to use anything else (for example a classic `notify.alexa_media_...` service or another speaker's notify entity). In the add-on open **Settings > Notifications > Voice**. Turn **Voice on**, tick the Echos that should speak (a normal *Speak* answers in one room; *Announce* plays a chime first and can reach several rooms) and press **Test the speakers**.
 2. **Check the wording.** The two sentences are templates. `{title}`, `{artist}`, `{date}` and `{medium}` are filled in, and date, location and medium are added after the sentence unless you turn them off. Without an artist the second sentence is used. **Say it now** speaks whatever is on the TV.
 3. **Create the script.** Press **Create the Home Assistant script for Alexa**. This makes `script.frame_tv_what_painting`, which just presses the add-on's *Announce Current Painting* button.
 4. **Show it to Alexa.** In Home Assistant open Settings > Voice assistants > Expose, choose **Alexa** and add *What painting is showing*. In the Alexa app run *Discover devices* (or say "Alexa, discover devices"). Alexa treats the script as a scene.
@@ -37,6 +37,10 @@ You can already say **"Alexa, turn on What painting is showing"** (or "activate"
 - Prefer to keep it all in Home Assistant? Import the blueprint instead of using the add-on's settings:
   [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fbardlaabs%2Fframe-tv-curator%2Fblob%2Fmain%2Fblueprints%2Fscript%2Fframe_tv_curator%2Fannounce_current_painting.yaml)
   It reads the *Current Title* and *Current Artist* sensors and speaks on the speakers you pick (title and artist only).
+
+## Night mode
+
+In the Voice card, *Stay quiet while this is on (night mode)* takes any `input_boolean`, `switch` or `binary_sensor`. Leave it empty if you do not use one.
 
 ## Notes and limits
 

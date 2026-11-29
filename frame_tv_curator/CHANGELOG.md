@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.2
+
+- Voice: nothing is tied to one setup. The speaker list shows Alexa Speak/Announce entities by default, with "Show every notify entity and service" for any other notify entity or classic service (the Alexa Media Player integration is spoken with type tts). Pick one or several speakers and any on/off entity as the night-mode indicator.
+
 ## 0.36.1
 
 - Voice: new "Stay quiet while this is on (night mode)" entity picker. Automatic announcements are skipped while that switch is on (for example `input_boolean.night_mode_toggle`). Asking by voice, the script or the Say it button still speaks.
