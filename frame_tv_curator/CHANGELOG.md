@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.1
+
+- Voice: says "Local bird display." while the Bird Frame is on the TV (and "A test pattern is on the TV." for test patterns), instead of "nothing is showing". The spoken placard now includes the date, location and medium by default (each can be turned off).
+
 ## 0.35.0
 
 - New Voice feature: ask an Echo "what painting is showing?" and it says the placard title and artist. Pick the Alexa Speak/Announce speakers and the wording in Settings > Notifications > Voice. Adds the Home Assistant button "Announce Current Painting", a one-click "Create the Home Assistant script for Alexa", `POST /api/announce`, and an optional blueprint (`blueprints/script/frame_tv_curator/`). Wiki page: Voice and Alexa.

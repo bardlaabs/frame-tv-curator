@@ -79,7 +79,7 @@ Say the placard title and artist on Alexa speakers. Full steps are on [Voice and
 | Speakers | none | `notify.kitchen_echo_speak` | Tick the Alexa Speak or Announce entities to talk on. |
 | What to say (with an artist) | This is {title}, by {artist}. | | Template; also `{date}` and `{medium}`. |
 | What to say (no artist) | This is {title}. | | Used when the picture has no artist. |
-| Also say the date / medium | Off | | Adds them after the sentence. |
+| Also say the date / location / medium | On | | Adds each after the sentence when the picture has it. |
 | Create the Home Assistant script for Alexa | n/a | n/a | Makes `script.frame_tv_what_painting` to expose to Alexa. |
 
 ### Logging and backups

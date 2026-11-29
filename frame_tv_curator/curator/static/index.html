@@ -1027,7 +1027,7 @@ function renderSet(){PICKID=null;PALETTE=[];if(window._notifySvc===undefined){wi
 const HAENT={};
 const NAMES={};
 function voiceCard(s){
- s.voice??={};const V=s.voice;V.targets??=[];if(V.say==null)V.say='This is {title}, by {artist}.';if(V.say_no_artist==null)V.say_no_artist='This is {title}.';
+ s.voice??={};const V=s.voice;V.targets??=[];for(const k of ['add_date','add_location','add_medium'])V[k]??=true;if(V.say==null)V.say='This is {title}, by {artist}.';if(V.say_no_artist==null)V.say_no_artist='This is {title}.';
  const box=el('div',{class:'mut'},'Looking for speakers…'),prev=el('p',{class:'mut'},'');
  entList('notify').then(l=>{const sp=l.filter(e=>/_(speak|announce)$/.test(e.id));
   box.replaceChildren(...(sp.length?sp.map(e=>{const cb=el('input',{type:'checkbox'});cb.checked=V.targets.includes(e.id);
@@ -1039,7 +1039,7 @@ function voiceCard(s){
   field('Voice on',s,'voice.enabled','check'),box,
   field('What to say (with an artist)',s,'voice.say','text'),field('What to say (no artist)',s,'voice.say_no_artist','text'),
   el('p',{class:'mut'},'You can use {title}, {artist}, {date} and {medium}.'),
-  field('Also say the date',s,'voice.add_date','check'),field('Also say the medium',s,'voice.add_medium','check'),prev,
+  field('Also say the date',s,'voice.add_date','check'),field('Also say the location',s,'voice.add_location','check'),field('Also say the medium',s,'voice.add_medium','check'),prev,
   el('div',{class:'row'},
    el('button',{onclick:async()=>{S=await api('settings',s);const r=await api('announce',{});toast(r.ok?('Said: '+r.text):('Could not speak: '+r.message),7000);showPrev()}},'Say it now'),
    el('button',{onclick:async()=>{S=await api('settings',s);const r=await api('announce_test',{});toast(r.ok?'Test sent':('Could not speak: '+r.message),7000)}},'Test the speakers'),

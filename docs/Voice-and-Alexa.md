@@ -13,7 +13,7 @@ Everything the add-on needs is built in. The only manual part is the Alexa routi
 ## Set up
 
 1. **Choose speakers.** In the add-on open **Settings > Notifications > Voice**. Turn **Voice on**, tick the Echos that should speak (a normal *Speak* answers in one room; *Announce* plays a chime first and can reach several rooms) and press **Test the speakers**.
-2. **Check the wording.** The two sentences are templates. `{title}`, `{artist}`, `{date}` and `{medium}` are filled in. Without an artist the second sentence is used. **Say it now** speaks whatever is on the TV.
+2. **Check the wording.** The two sentences are templates. `{title}`, `{artist}`, `{date}` and `{medium}` are filled in, and date, location and medium are added after the sentence unless you turn them off. Without an artist the second sentence is used. **Say it now** speaks whatever is on the TV.
 3. **Create the script.** Press **Create the Home Assistant script for Alexa**. This makes `script.frame_tv_what_painting`, which just presses the add-on's *Announce Current Painting* button.
 4. **Show it to Alexa.** In Home Assistant open Settings > Voice assistants > Expose, choose **Alexa** and add *What painting is showing*. In the Alexa app run *Discover devices* (or say "Alexa, discover devices").
 5. **Make the routine.** Alexa app > More > Routines > +. **When:** Voice, and type *what painting is showing*. **Action:** Smart Home > Scenes > *What painting is showing*. Save.
@@ -32,5 +32,5 @@ Now ask: "Alexa, what painting is showing?"
 
 - Alexa cannot read a sensor aloud by itself, which is why a script and routine sit in between.
 - Photos usually have no artist, so they are announced by title only (often the file name until you name the picture).
-- When a test pattern or the Bird Frame is on the TV the answer is "Nothing from your library is on the TV right now."
+- It speaks the whole placard: title, artist, date, location and medium (each extra can be switched off). While the Bird Frame is on the TV it says "Local bird display."; for a test pattern it says so.
 - If the script button says the announce button is missing, check that Mosquitto is running and restart the add-on.

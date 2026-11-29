@@ -41,7 +41,12 @@ class Engine:
     def voice_text(self):
         """The placard words for the picture on the TV, e.g. 'This is The Starry Night, by Vincent van Gogh.'"""
         d = self.state.get(); sh = d.get("showing") or {"kind": "image"}
-        if sh.get("kind", "image") != "image" or not d.get("current"):
+        kind = sh.get("kind", "image")
+        if kind == "birdframe":
+            return {"ok": True, "text": "Local bird display."}
+        if kind != "image":
+            return {"ok": True, "text": "A test pattern is on the TV."}
+        if not d.get("current"):
             return {"ok": False, "text": "Nothing from your library is on the TV right now."}
         v = self.settings.get().get("voice") or {}
         sc = library.load_sidecar(d["current"])
@@ -56,10 +61,10 @@ class Engine:
             text = tpl.format(title=title, artist=artist, date=date, medium=medium)
         except (KeyError, IndexError, ValueError):
             text = ("This is %s, by %s." % (title, artist)) if artist else ("This is %s." % title)
-        extra = []
-        if v.get("add_date") and date: extra.append(date)
-        if v.get("add_medium") and medium: extra.append(medium)
-        if extra: text = text.rstrip(".") + ". " + ", ".join(extra) + "."
+        loc = render.card_location(sc)
+        for key, val in (("add_date", date), ("add_location", loc), ("add_medium", medium)):
+            if v.get(key, True) and val and val not in text:
+                text = text.rstrip(".") + ". " + str(val).rstrip(".") + "."
         return {"ok": True, "text": text}
 
     def announce(self, targets=None, text=None):
