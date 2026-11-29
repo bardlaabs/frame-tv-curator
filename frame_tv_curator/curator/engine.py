@@ -102,6 +102,9 @@ class Engine:
         v = self.settings.get().get("voice") or {}
         if not (v.get("enabled") and v.get("on_change") and v.get("targets")) or self.dry or self.in_quiet_hours():
             return
+        q = (v.get("quiet_entity") or "").strip()      # e.g. input_boolean.night_mode_toggle: stay quiet while it is on
+        if q and (ha.get_state(q, quiet=True) or {}).get("state") in ("on", "home", "true"):
+            return
         if getattr(self, "_last_spoken", None) == (img_id, int(time.time() // 30)):
             return
         self._last_spoken = (img_id, int(time.time() // 30))

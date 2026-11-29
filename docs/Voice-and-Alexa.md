@@ -26,7 +26,7 @@ You can already say **"Alexa, turn on What painting is showing"** (or "activate"
 
 ## Every picture change, description, and the Now Playing button
 
-- **Announce every time the picture changes** (off by default) reads the placard whenever a new picture goes on the TV. It stays quiet during the *quiet hours* set under Settings > Display > Rotation, and when the TV is off or not showing art.
+- **Announce every time the picture changes** (off by default) reads the placard whenever a new picture goes on the TV. It stays quiet while your *night mode* switch is on (pick it in the Voice card, for example `input_boolean.night_mode_toggle`), during the *quiet hours* set under Settings > Display > Rotation, and when the TV is off or not showing art.
 - **Also read the description** (on by default) reads the picture's description after the placard. Long ones are cut at a sentence end after about 600 characters.
 - **Now Playing > Say it** speaks the current picture on demand. It, the Home Assistant script and the automatic announcements all need **Voice on**.
 

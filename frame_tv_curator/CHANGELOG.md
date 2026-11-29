@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.1
+
+- Voice: new "Stay quiet while this is on (night mode)" entity picker. Automatic announcements are skipped while that switch is on (for example `input_boolean.night_mode_toggle`). Asking by voice, the script or the Say it button still speaks.
+
 ## 0.36.0
 
 - Voice: new option "Announce every time the picture changes" (off by default). It stays quiet during the rotation's quiet hours and when the TV is off or not showing art. New option "Also read the description" (on by default): after the placard text it reads the picture's description, cut at a sentence end after about 600 characters. New "Say it" button on Now Playing. "Voice on" is now the master switch for the button, the script and the automatic announcements.
