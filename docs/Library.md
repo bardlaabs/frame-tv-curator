@@ -41,7 +41,7 @@ Editing is non-destructive. Crop, rotate, straighten, titles and look settings a
 
 ![The editor Info tab](images/ui-editor-info.png)
 
-The editor lets you crop, rotate, straighten, adjust its display look (mat, placard) and edit its **Info** (title, artist, date, medium, collection, description, notes, source link, license). All edits are stored in a sidecar file next to the image, so the original file never changes.
+The editor lets you crop, rotate, straighten, adjust its display look (mat, placard) and edit its **Info** (title, artist, date, medium, collection, description, notes, source link, license). All edits are stored in a sidecar file next to the image, so the original file never changes. The preview stays pinned on the left while you scroll the settings on the right (on narrow screens it scrolls with the page).
 
 ## Tools
 - Bulk actions on a selection, quick flag buttons.

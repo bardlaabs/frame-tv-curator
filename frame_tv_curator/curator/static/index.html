@@ -48,8 +48,8 @@ input[type=color]{padding:0;width:44px;height:30px}
 .mut{color:var(--mut)}.pill{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--panel2)}
 .modal{position:fixed;inset:0;background:#000c;z-index:20;display:none;overflow:auto;padding:20px}.modal.on{display:block}
 .mbox{max-width:1400px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
-@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.edleft{position:sticky;top:62px;align-self:start;max-height:calc(100vh - 84px);overflow:auto}.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.edleft{position:static;max-height:none;overflow:visible}}
 .pv{position:relative}.pv img{width:100%;border-radius:0;display:block;background:#000;aspect-ratio:16/9}
 .pv .sp{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008;border-radius:8px}.pv.busy .sp{display:flex}
 .tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
@@ -851,7 +851,7 @@ async function openEditor(id){
  box.append(el('div',{class:'row',style:'justify-content:space-between;position:sticky;top:0;z-index:5;background:var(--panel);padding:8px 0;margin-bottom:6px'},
    el('h2',{style:'margin:0'},ed.meta.title||id.split('/').pop().replace(/\.[^.]+$/,'')),
    el('div',{class:'row'},el('button',{onclick:askClose},'✕ Close'),el('button',{onclick:()=>save()},'Save'),el('button',{class:'pri',title:'Save, then show this image on the TV now',onclick:()=>save(push)},'Save & show on TV'))),
-  el('div',{class:'cols'},el('div',{},pv,flagP,el('div',{class:'row'},el('button',{onclick:refresh},'↻ Refresh preview'),el('button',{onclick:()=>openViewer(id,build(),editOut())},'⛶ Full screen'),
+  el('div',{class:'cols'},el('div',{class:'edleft'},pv,flagP,el('div',{class:'row'},el('button',{onclick:refresh},'↻ Refresh preview'),el('button',{onclick:()=>openViewer(id,build(),editOut())},'⛶ Full screen'),
     el('button',{onclick:()=>pickFolder('Move this image to a folder',async f=>{await api('move',{id,folder:f});modal.classList.remove('on');setFolder(f.replace(/[^\w\- ]/g,''));renderLib();toast('Moved')})},'Move…'),
     el('button',{style:'color:#ff7b72;border-color:#ff7b7288',onclick:async()=>{const nm=ed.meta.title||id.split('/').pop();
      if(!confirm('Delete this image?\n\n'+nm+'\n('+id+')\n\nIt is moved to the _trash folder on the share, so it can be recovered from there. Are you sure?'))return;

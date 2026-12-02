@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.4
+
+- Editor: the picture preview now floats on the left (stays in view under the top bar) while you scroll the Info, Display, Crop and other settings on the right, so every change can be watched live. On narrow screens (under 900 px) the preview scrolls with the page as before.
+
 ## 0.36.3
 
 - Discover and Library large previews now have **Back** and **Next** buttons (and arrow buttons at the picture's edges) as well as the arrow keys.
