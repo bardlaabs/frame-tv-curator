@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.36.3
+
+- Discover and Library large previews now have **Back** and **Next** buttons (and arrow buttons at the picture's edges) as well as the arrow keys.
+- Wikimedia Commons: titles, artists, dates and descriptions are cleaned before import. Machine text left by bulk uploads (`label QS:Len,"View of Toledo" label QS:Les,...`, `date QS:P571,+1598-00-00T0`) is removed: the English title is kept (else the plain leading title, else the first translation) and dates such as "between circa 1598 and circa 1599" read "c. 1598–1599". Pictures already imported keep their old text; edit them in the Info tab or use Identify / verify with AI.
+
 ## 0.36.2
 
 - Voice: nothing is tied to one setup. The speaker list shows Alexa Speak/Announce entities by default, with "Show every notify entity and service" for any other notify entity or classic service (the Alexa Media Player integration is spoken with type tts). Pick one or several speakers and any on/off entity as the night-mode indicator.

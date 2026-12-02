@@ -454,6 +454,38 @@ class NASA:
         return d
 
 
+# Commons batch uploads (QuickStatements / Wikidata imports) leave machine text in the fields, for example
+#   View of Toledo label QS:Les,"Vista de Toledo" label QS:Len,"View of Toledo" label QS:Lde,"Ansicht von Toledo"
+#   between circa 1598 and circa 1599 date QS:P571,+1598-00-00T0
+_QS_LABEL = re.compile(r'\b(label|description|alias)\s+QS:L([A-Za-z-]+),"((?:[^"\\]|\\.)*)"')
+_QS_ANY = re.compile(r'\s*\b[A-Za-z]+\s+QS:[A-Za-z0-9-]+,\S*')
+_EN = ("en", "en-gb", "en-us", "en-ca", "en-au")
+
+def clean_qs(text, kinds=("label", "description")):
+    """Turn QuickStatements junk into plain text: the English label if there is one, else the leading plain text,
+    else the first label, with every other machine fragment removed."""
+    t = text or ""
+    if "QS:" not in t:
+        return t.strip()
+    pairs = [(k, l.lower(), v.replace('\\"', '"')) for k, l, v in _QS_LABEL.findall(t) if k in kinds]
+    first = _QS_LABEL.search(t) or _QS_ANY.search(t)
+    lead = t[:first.start()].strip(" ,;·") if first else t
+    en = next((v for k, l, v in pairs if l in _EN and v.strip()), "")
+    other = next((v for k, l, v in pairs if v.strip()), "")
+    out = en or lead or other
+    return _QS_ANY.sub("", _QS_LABEL.sub("", out)).strip(" ,;·")
+
+def clean_date(text):
+    """'between circa 1598 and circa 1599 date QS:P571,+1598-00-00T0' -> 'c. 1598\u20131599'."""
+    d = _QS_ANY.sub("", text or "").strip(" ,;·")
+    m = re.fullmatch(r"\+?(\d{3,4})-\d\d-\d\dT\S*", d)
+    if m:
+        return m.group(1)
+    m = re.fullmatch(r"between\s+(circa\s+)?(\d{3,4})\s+and\s+(circa\s+)?(\d{3,4})", d, re.I)
+    if m:
+        return ("c. " if (m.group(1) or m.group(3)) else "") + m.group(2) + "\u2013" + m.group(4)
+    return re.sub(r"\bcirca\s+(?=\d)", "c. ", d, flags=re.I)
+
 class Commons:
     """Wikimedia Commons (no key). Only files with a free license are shown: public domain, CC0, CC BY and CC BY-SA.
     Categories are searched with their subcategories. The picture is the 3840 px scaled copy (or the original if smaller)."""
@@ -510,12 +542,12 @@ class Commons:
         small = ii.get("thumburl") or ii.get("url")
         if big and w > 3840:
             h = int(round(h * 3840 / w)); w = 3840
-        who = mv("Artist")
+        who = clean_qs(mv("Artist"))
         credit = (who + " - " if who else "") + lic + " - Wikimedia Commons"
         key = str(p.get("pageid"))
         d = {"source": self.id, "key": key, "url": ii.get("descriptionurl") or "https://commons.wikimedia.org/?curid=" + key,
-             "title": mv("ObjectName") or title, "artist": who[:120], "date": mv("DateTimeOriginal")[:60],
-             "description": mv("ImageDescription")[:1500], "image": big, "image_fallback": ii.get("url") or big,
+             "title": clean_qs(mv("ObjectName")) or title, "artist": who[:120], "date": clean_date(mv("DateTimeOriginal"))[:60],
+             "description": clean_qs(mv("ImageDescription"))[:1500], "image": big, "image_fallback": ii.get("url") or big,
              "thumb": small, "preview": small, "w": w or None, "h": h or None, "ai": False, "client_fetch": False,
              "medium": "", "credit": credit, "license": lic}
         self.det[key] = d

@@ -38,7 +38,7 @@ The first item in the **Source** list, **Search all sources**, looks for your wo
 1. Open the **Discover** tab.
 2. Choose a **Source**. Depending on the source, choose a **Type** (or museum, topic or category), **Artist**, **Order** and **Shape**.
 3. Optional: type a title or artist in **Search** and press Enter.
-4. Click a picture to select it (a check mark appears). Click the small expand button on a card for a **full-screen preview** with size, license, description and any duplicate warning; use the arrow keys to browse.
+4. Click a picture to select it (a check mark appears). Click the small expand button on a card for a **full-screen preview** with size, license, description and any duplicate warning; use the **Back** and **Next** buttons (or the arrow buttons at the edges of the picture, or the arrow keys) to browse. The Library's large preview has the same buttons.
 5. Choose where to put the pictures: **Add to folder** (pick an existing folder or type a new name), and optionally **and album** to also put them in an album.
 6. Click **Add to ...** in the bar at the bottom. A progress dialog shows each download and closes itself with a summary when it is done.
 7. Switch to the **Library** tab. The new pictures are in the folder you chose.
@@ -100,6 +100,7 @@ The filter works on each page of results, so a page can come up short when most 
 3. Optional: add a keyword.
 4. Preview before adding: ukiyo-e results can include shunga prints.
 5. Select and add. Only free licenses are shown, and the artist and license are saved.
+6. Titles, dates and descriptions are cleaned before import. Some Commons files carry machine text from bulk uploads (a title followed by a list of translations, or a date ending in `date QS:P571,+1598-00-00T0`). The add-on keeps the English title (or the plain title, or the first translation if there is no English one) and turns dates such as "between circa 1598 and circa 1599" into "c. 1598–1599".
 
 ### Smithsonian
 1. Get a free key: go to https://api.data.gov/signup/ and sign up.
